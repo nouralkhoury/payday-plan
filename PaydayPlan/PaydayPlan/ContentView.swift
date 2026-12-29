@@ -7,18 +7,35 @@
 
 import SwiftUI
 
-struct ContentView: View {      // a screen called ContentView
-    var body: some View {       // what's on it
-        VStack {                // Stack things top to bottom
-            Image(systemName: "eurosign.circle.fill")    // a built-in apple icon
-                .imageScale(.large)     // make it bigger
-                .foregroundStyle(.tint) // use the app accent color
-            Text("My money:")  // a line of text
-            Text("500 euro")
-                .font(.largeTitle)
-                .bold()
+struct ContentView: View {
+    // 1. Our colours
+    let background = Color(red: 233/255, green: 231/255, blue: 227/255)
+    let coral = Color(red: 212/255, green: 83/255, blue: 63/255)
+    let shade = Color(red: 160/255, green: 151/255, blue: 138/255)
+
+    var body: some View {
+        ZStack {
+            background
+                .ignoresSafeArea()
+            
+            VStack(spacing: 8){
+                Image(systemName: "eurosign.circle.fill")
+                    .imageScale(.large)
+                    .foregroundStyle(coral)
+                Text("My money:")
+                Text("500 euro")
+                    .font(.largeTitle)
+                    .bold()
+            }
+            .padding(48)
+            .background(
+                RoundedRectangle(cornerRadius: 32)
+                    .fill(background)
+                    .shadow(color: .white, radius: 10, x: -8, y: -8)
+                    .shadow(color: shade.opacity(0.45), radius: 10, x: 9, y: 9)
+            )
         }
-        .padding()      // breathing room around it
+        .preferredColorScheme(.light)
     }
 }
 
