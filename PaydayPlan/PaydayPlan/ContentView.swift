@@ -60,6 +60,14 @@ struct ContentView: View {
                     } label: {
                         Text("All")
                             .frame(maxWidth: .infinity, minHeight: 44)
+                            .background {
+                                if selected == "All" {
+                                    Capsule()
+                                        .fill(screenColor)
+                                        .shadow(color: .white, radius: 3, x: -2, y: -2)
+                                        .shadow(color: shade.opacity(0.7), radius: 3, x: 3, y: 3)
+                                }
+                            }
                     }
                     .foregroundStyle(selected == "All" ? .primary : .secondary)
                     Button{
@@ -67,6 +75,14 @@ struct ContentView: View {
                     } label: {
                         Text("Amex")
                             .frame(maxWidth: .infinity, minHeight: 44)
+                            .background {
+                                if selected == "Amex" {
+                                    Capsule()
+                                        .fill(screenColor)
+                                        .shadow(color: .white, radius: 3, x: -2, y: -2)
+                                        .shadow(color: shade.opacity(0.7), radius: 3, x: 3, y: 3)
+                                }
+                            }
                     }
                     .foregroundStyle(selected == "Amex" ? .primary : .secondary)
                     
@@ -75,6 +91,14 @@ struct ContentView: View {
                     } label:{
                         Text("Mastercard")
                             .frame(maxWidth: .infinity, minHeight: 44)
+                            .background {
+                                if selected == "Mastercard" {
+                                    Capsule()
+                                        .fill(screenColor)
+                                        .shadow(color: .white, radius: 3, x: -2, y: -2)
+                                        .shadow(color: shade.opacity(0.7), radius: 3, x: 3, y: 3)
+                                }
+                            }
                     }
                     .foregroundStyle(selected == "Mastercard" ? .primary : .secondary)
                 }
