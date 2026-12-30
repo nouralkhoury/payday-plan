@@ -17,10 +17,11 @@ struct ContentView: View {
     let left: Decimal = 520
     let total: Decimal = 750
     
+    @State private var selected = "All"
+    
     var fraction: Double {
         NSDecimalNumber(decimal: left/total).doubleValue
     }
-    
     
     
     var body: some View {
@@ -51,7 +52,34 @@ struct ContentView: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
-                
+               
+                // Choose All, Amex, Mastercard
+                HStack{
+                    Button{
+                        selected = "All"
+                    } label: {
+                        Text("All")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .foregroundStyle(selected == "All" ? .primary : .secondary)
+                    Button{
+                        selected = "Amex"
+                    } label: {
+                        Text("Amex")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .foregroundStyle(selected == "Amex" ? .primary : .secondary)
+                    
+                    Button{
+                        selected = "Mastercard"
+                    } label:{
+                        Text("Mastercard")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .foregroundStyle(selected == "Mastercard" ? .primary : .secondary)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
                 
                 ZStack {
                     // raised disk
@@ -88,6 +116,7 @@ struct ContentView: View {
         .preferredColorScheme(.light)
     }
 }
+
 
 struct SoftPress: ButtonStyle {
     let screenColor = Color(red: 233/255, green: 231/255, blue: 227/255)
