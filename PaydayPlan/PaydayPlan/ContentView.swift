@@ -30,7 +30,7 @@ struct ContentView: View {
             .padding(48)
             .background(
                 RoundedRectangle(cornerRadius: 32)
-                    .fill(background)
+                    .fill(screenColor)
                     .shadow(color: .white, radius: 10, x: -8, y: -8)
                     .shadow(color: shade.opacity(0.45), radius: 10, x: 9, y: 9)
             )
