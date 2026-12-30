@@ -16,11 +16,16 @@ struct ContentView: View {
     // financial number
     let left: Decimal = 520
     let total: Decimal = 750
+    let amexBill: Decimal = 480
     
     @State private var selected = "All"
     
     var fraction: Double {
         NSDecimalNumber(decimal: left/total).doubleValue
+    }
+    
+    var nextBill: Double {
+        NSDecimalNumber(decimal: amexBill).doubleValue
     }
     
     
@@ -142,8 +147,65 @@ struct ContentView: View {
                     
                 }
                 .frame(width: 270, height: 270)
-                .padding(40)
+                .padding(.vertical, 16)
+                
+                VStack(spacing: 16) {
+                    // Next up
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Next up · 10 Jan")
+                                .foregroundStyle(.secondary)
+                            Text("Amex bill")
+                                .bold()
+                        }
+                        Spacer()
+                        Text(amexBill, format: .currency(code: "EUR").precision(.fractionLength(0)))
+                            .bold()
+                    }
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 24)
+                            .fill(screenColor)
+                            .shadow(color: .white, radius: 8, x: -6, y: -6)
+                            .shadow(color: shade.opacity(0.4), radius: 8, x: 7, y: 7)
+                        
+                    )
+                    // Trips
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text("Trips")
+                            
+                            Spacer()
+                            Text("300 of 600")
+                                .foregroundStyle(.secondary)
+                        }
+                        ProgressView(value: 0.5)
+                            .tint(coral)
+                            .padding(8)
+                    }
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 24)
+                            .fill(screenColor)
+                            .shadow(color: .white, radius: 8, x: -6, y: -6)
+                            .shadow(color: shade.opacity(0.4), radius: 8, x: 7, y: 7)
+                    )
+                }
+                .padding(.horizontal, 24)
                 Spacer()
+                
+                // Add button
+                
+                    Button {
+                        
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.system(size: 20))
+                        
+                }
+                    .buttonStyle(SoftPress(size: 72))
             }
         }
         .preferredColorScheme(.light)
@@ -154,11 +216,12 @@ struct ContentView: View {
 struct SoftPress: ButtonStyle {
     let screenColor = Color(red: 233/255, green: 231/255, blue: 227/255)
     let shade = Color(red: 160/255, green: 151/255, blue: 138/255)
+    var size: CGFloat = 48
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label                  // just the icon
             .foregroundStyle(.primary)
-            .frame(width: 48, height: 48)
+            .frame(width: size, height: size)
             .background {
                 if configuration.isPressed {
                     // pushed in: shadows INSIDE
