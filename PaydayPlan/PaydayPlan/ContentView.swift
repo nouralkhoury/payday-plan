@@ -41,17 +41,12 @@ struct ContentView: View {
                     }
                     Spacer()
                     // Settings button
-                    ZStack{
-                        Circle()
-                            .fill(screenColor)
-                            .shadow(color: .white, radius: 10, x: -8, y: -8)
-                            .shadow(color: shade.opacity(0.45), radius: 10, x: 9, y: 9)
-                            .frame(width: 48, height: 48)
-
+                    Button {
+                    } label: {
                         Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 18))
                     }
-                    
-                    
+                    .buttonStyle(SoftPress())
                     
                 }
                 .padding(.horizontal, 24)
@@ -91,6 +86,35 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(.light)
+    }
+}
+
+struct SoftPress: ButtonStyle {
+    let screenColor = Color(red: 233/255, green: 231/255, blue: 227/255)
+    let shade = Color(red: 160/255, green: 151/255, blue: 138/255)
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label                  // just the icon
+            .foregroundStyle(.primary)
+            .frame(width: 48, height: 48)
+            .background {
+                if configuration.isPressed {
+                    // pushed in: shadows INSIDE
+                    Circle().fill(
+                        screenColor
+                            .shadow(.inner(color: shade.opacity(0.5), radius: 4, x: 4, y: 4))
+                            .shadow(.inner(color: .white, radius: 4, x: -4, y: -4))
+                    )
+                } else {
+                    // raised: shadows OUTSIDE
+                    Circle()
+                        .fill(screenColor)
+                        .shadow(color: .white, radius: 6, x: -5, y: -5)
+                        .shadow(color: shade.opacity(0.45), radius: 6, x: 6, y: 6)
+                }
+            }
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 
