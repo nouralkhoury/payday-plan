@@ -59,14 +59,14 @@ struct ContentView: View {
                         selected = "All"
                     } label: {
                         Text("All")
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .foregroundStyle(selected == "All" ? .primary : .secondary)
                     Button{
                         selected = "Amex"
                     } label: {
                         Text("Amex")
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .foregroundStyle(selected == "Amex" ? .primary : .secondary)
                     
@@ -74,10 +74,19 @@ struct ContentView: View {
                         selected = "Mastercard"
                     } label:{
                         Text("Mastercard")
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .foregroundStyle(selected == "Mastercard" ? .primary : .secondary)
                 }
+                .padding(4)
+                .background(
+                    Capsule()
+                        .fill(
+                            screenColor
+                                .shadow(.inner(color: shade.opacity(0.7), radius: 3, x: 4, y: 4 ))
+                                .shadow(.inner(color: .white, radius: 3, x: -4, y: -4))
+                            )
+                )
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
                 
