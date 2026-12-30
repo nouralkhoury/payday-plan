@@ -13,27 +13,48 @@ struct ContentView: View {
     let coral = Color(red: 212/255, green: 83/255, blue: 63/255)
     let shade = Color(red: 160/255, green: 151/255, blue: 138/255)
 
+    // financial number
+    let left: Decimal = 520
+    let total: Decimal = 750
+    
+    var fraction: Double {
+        NSDecimalNumber(decimal: left/total).doubleValue
+    }
+    
     var body: some View {
         ZStack {        // layers back to front
             screenColor
                 .ignoresSafeArea()
             
-            VStack(spacing: 8){
-                Image(systemName: "eurosign.circle.fill")
-                    .imageScale(.large)
-                    .foregroundStyle(coral)
-                Text("My money:")
-                Text("500 euro")
-                    .font(.largeTitle)
-                    .bold()
-            }
-            .padding(48)
-            .background(
-                RoundedRectangle(cornerRadius: 32)
+            ZStack {
+                // raised disk
+                Circle()
                     .fill(screenColor)
                     .shadow(color: .white, radius: 10, x: -8, y: -8)
                     .shadow(color: shade.opacity(0.45), radius: 10, x: 9, y: 9)
-            )
+                
+                // empty track
+                Circle()
+                    .stroke(shade.opacity(0.2), lineWidth: 12)
+                    .padding(16)
+                
+                // progress bar
+                Circle()
+                    .trim(from: 0, to: CGFloat(fraction))
+                    .stroke(coral, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .padding(16)
+                
+                VStack{
+                    Text(left, format: .currency(code: "EUR").precision(.fractionLength(0)))
+                        .font(.system(size: 52, weight: .bold))
+                    Text("left to spend")
+                        .foregroundStyle(.secondary)
+                }
+                .frame(width: 270, height: 270)
+                
+            }
+            .padding(40)
         }
         .preferredColorScheme(.light)
     }
