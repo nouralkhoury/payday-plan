@@ -9,13 +9,13 @@ import SwiftUI
 
 struct ContentView: View {
     // 1. Our colours
-    let background = Color(red: 233/255, green: 231/255, blue: 227/255)
+    let screenColor = Color(red: 233/255, green: 231/255, blue: 227/255)
     let coral = Color(red: 212/255, green: 83/255, blue: 63/255)
     let shade = Color(red: 160/255, green: 151/255, blue: 138/255)
 
     var body: some View {
-        ZStack {
-            background
+        ZStack {        // layers back to front
+            screenColor
                 .ignoresSafeArea()
             
             VStack(spacing: 8){
