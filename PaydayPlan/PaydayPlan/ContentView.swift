@@ -28,6 +28,7 @@ struct ContentView: View {
     }
     
     @State private var selected = "All"
+    @State private var showingAdd = false
     
     var fraction: Double {
         NSDecimalNumber(decimal: left/total).doubleValue
@@ -209,6 +210,7 @@ struct ContentView: View {
                 // Add button
                 
                     Button {
+                        showingAdd = true
                         
                     } label: {
                         Image(systemName: "plus")
@@ -216,6 +218,9 @@ struct ContentView: View {
                         
                 }
                     .buttonStyle(SoftPress(size: 72))
+                    .sheet(isPresented: $showingAdd) {
+                        AddView()   // While showingAdd is true, show AddView as a sheet.
+                    }
             }
         }
         .preferredColorScheme(.light)
