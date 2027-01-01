@@ -14,9 +14,18 @@ struct ContentView: View {
     let shade = Color(red: 160/255, green: 151/255, blue: 138/255)
 
     // financial number
-    let left: Decimal = 520
     let total: Decimal = 750
     let amexBill: Decimal = 480
+    
+    var left: Decimal {
+        if selected == "Amex" {
+            return 340
+        }
+        if selected == "Mastercard" {
+            return 180
+        }
+        return 520
+    }
     
     @State private var selected = "All"
     
@@ -141,8 +150,7 @@ struct ContentView: View {
                     VStack{
                         Text(left, format: .currency(code: "EUR").precision(.fractionLength(0)))
                             .font(.system(size: 52, weight: .bold))
-                        Text("left to spend")
-                            .foregroundStyle(.secondary)
+                        
                     }
                     
                 }
