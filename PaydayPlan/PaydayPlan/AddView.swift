@@ -1,35 +1,61 @@
-//
-//  AddView.swift
-//  PaydayPlan
-//
-//  Created by Nour AL Khoury on 01.01.27.
-//
-
 import SwiftUI
-
 
 struct AddView: View {
     
-    let surp_cost : String = "Surprise cost"
-    let card_tot : String = "Card total"
+    let surp_cost = "Surprise cost"
+    let card_tot = "Card total"
     let buffer: Decimal = 150
     
-    var bufferLeft: Decimal {
-        buffer - amount
-    }
-    
+    enum Field { case amount, note }
     
     @State private var selected = "Surprise cost"
-    @State private var amount: Decimal = 80
+    @State private var surpriseText = ""
+    @State private var cardText = ""
+    @State private var note = ""
+    @State private var card = "Amex"
+    @FocusState private var focus: Field?      // which field has the keyboard
     
     @Environment(\.dismiss) private var dismiss
+    
+    // MARK: - Calculations
+    
+    var isCard: Bool { selected == card_tot }
+    
+    var amount: Decimal {
+        let typed = isCard ? cardText : surpriseText
+        return Decimal(string: typed.replacingOccurrences(of: ",", with: ".")) ?? 0
+    }
+    
+    var cardLimit: Decimal { card == "Amex" ? 500 : 250 }
+    
+    var left: Decimal { (isCard ? cardLimit : buffer) - amount }
+    
+    var title: String {
+        if isCard {
+            return left >= 0 ? "\(left.formatted()) € left on \(card)" : "Over your \(card) limit"
+        }
+        return left >= 0 ? "Your buffer covers it" : "Over your buffer"
+    }
+    
+    var message: String {
+        if isCard {
+            return "You have used \(amount.formatted()) of \(cardLimit.formatted()) € this month."
+        }
+        if left >= 0 {
+            return "\(left.formatted()) € buffer left. Your goals stay untouched."
+        }
+        return "\((-left).formatted()) € more than your buffer can cover."
+    }
+    
+    // MARK: - Screen
     
     var body: some View {
         ZStack {
             Color.screen
                 .ignoresSafeArea()
+                .onTapGesture { focus = nil }   // tap outside to close the keyboard
             
-            VStack(spacing: 24) {        // one gap for everything
+            VStack(spacing: 24) {
                 // Header
                 HStack {
                     Text("Add")
@@ -46,85 +72,58 @@ struct AddView: View {
                 
                 // Switcher
                 HStack {
-                    Button {
-                        selected = surp_cost
-                    } label: {
-                        Text(surp_cost)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background {
-                                if selected == surp_cost {
-                                    Capsule()
-                                        .fill(Color.screen)
-                                        .shadow(color: .white, radius: 3, x: -2, y: -2)
-                                        .shadow(color: Color.shade.opacity(0.45), radius: 4, x: 3, y: 3)
-                                }
-                            }
-                    }
-                    .foregroundStyle(selected == surp_cost ? .primary : .secondary)
-                    
-                    Button {
-                        selected = card_tot
-                    } label: {
-                        Text(card_tot)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background {
-                                if selected == card_tot {
-                                    Capsule()
-                                        .fill(Color.screen)
-                                        .shadow(color: .white, radius: 3, x: -2, y: -2)
-                                        .shadow(color: Color.shade.opacity(0.45), radius: 4, x: 3, y: 3)
-                                }
-                            }
-                    }
-                    .foregroundStyle(selected == card_tot ? .primary : .secondary)
+                    tab(surp_cost)
+                    tab(card_tot)
                 }
                 .font(.system(size: 15, weight: .semibold))
                 .padding(4)
-                .background(
-                    Capsule()
-                        .fill(
-                            Color.screen
-                                .shadow(.inner(color: Color.shade.opacity(0.45), radius: 4, x: 4, y: 4))
-                                .shadow(.inner(color: .white, radius: 4, x: -4, y: -4))
-                        )
-                )
+                .background(sunken)
                 
                 // Amount
                 VStack(spacing: 4) {
-                    Text("How much?")
+                    Text(isCard ? "Current total in your \(card) app" : "How much?")
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
-                    Text(amount, format: .currency(code: "EUR").precision(.fractionLength(0)))
-                        .font(.system(size: 68, weight: .bold))
+                    HStack {
+                        TextField("0", text: isCard ? $cardText : $surpriseText)
+                            .keyboardType(.decimalPad)
+                            .focused($focus, equals: .amount)
+                            .fixedSize()
+                        Text("€")
+                    }
+                    .font(.system(size: 68, weight: .bold))
                 }
                 .padding(.vertical, 16)
                 
-                // What was it
+                // Name or card
                 HStack {
-                    Text("What was it?")
+                    Text(isCard ? "Card" : "What was it?")
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Text("Parking fine")
-                        .font(.system(size: 17, weight: .semibold))
+                    if isCard {
+                        Picker("Card", selection: $card) {
+                            Text("Amex").tag("Amex")
+                            Text("Mastercard").tag("Mastercard")
+                        }
+                        .tint(.primary)
+                    } else {
+                        TextField("Name it", text: $note)
+                            .multilineTextAlignment(.trailing)
+                            .focused($focus, equals: .note)
+                            .font(.system(size: 17, weight: .semibold))
+                    }
                 }
                 .padding(.horizontal, 22)
                 .frame(height: 64)
-                .background(
-                    Capsule()
-                        .fill(
-                            Color.screen
-                                .shadow(.inner(color: Color.shade.opacity(0.45), radius: 4, x: 4, y: 4))
-                                .shadow(.inner(color: .white, radius: 4, x: -4, y: -4))
-                        )
-                )
+                .background(sunken)
                 
-                // Buffer card
+                // Result card
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Your buffer covers it")
+                    Text(title)
                         .font(.system(size: 17, weight: .bold))
                         .foregroundStyle(Color(red: 169/255, green: 54/255, blue: 35/255))
-                    Text("\(bufferLeft.formatted())€ buffer left. Your goals stay untouched.")
+                    Text(message)
                         .font(.system(size: 14))
                         .foregroundStyle(.secondary)
                 }
@@ -152,7 +151,39 @@ struct AddView: View {
             .padding(.horizontal, 24)
             .padding(.top, 20)
         }
+        .ignoresSafeArea(.keyboard)     // keyboard slides over, layout stays put
         .preferredColorScheme(.light)
+    }
+    
+    // MARK: - Reusable pieces
+    
+    // one switcher button, used twice
+    func tab(_ name: String) -> some View {
+        Button {
+            selected = name
+        } label: {
+            Text(name)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background {
+                    if selected == name {
+                        Capsule()
+                            .fill(Color.screen)
+                            .shadow(color: .white, radius: 3, x: -2, y: -2)
+                            .shadow(color: Color.shade.opacity(0.45), radius: 4, x: 3, y: 3)
+                    }
+                }
+        }
+        .foregroundStyle(selected == name ? .primary : .secondary)
+    }
+    
+    // the pressed-in shape
+    var sunken: some View {
+        Capsule()
+            .fill(
+                Color.screen
+                    .shadow(.inner(color: Color.shade.opacity(0.45), radius: 4, x: 4, y: 4))
+                    .shadow(.inner(color: .white, radius: 4, x: -4, y: -4))
+            )
     }
 }
 
