@@ -12,8 +12,15 @@ struct AddView: View {
     
     let surp_cost : String = "Surprise cost"
     let card_tot : String = "Card total"
+    let buffer: Decimal = 150
+    
+    var bufferLeft: Decimal {
+        buffer - amount
+    }
+    
     
     @State private var selected = "Surprise cost"
+    @State private var amount: Decimal = 80
     
     @Environment(\.dismiss) private var dismiss
     
@@ -87,7 +94,7 @@ struct AddView: View {
                     Text("How much?")
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
-                    Text("80 €")
+                    Text(amount, format: .currency(code: "EUR").precision(.fractionLength(0)))
                         .font(.system(size: 68, weight: .bold))
                 }
                 .padding(.vertical, 16)
@@ -117,7 +124,7 @@ struct AddView: View {
                     Text("Your buffer covers it")
                         .font(.system(size: 17, weight: .bold))
                         .foregroundStyle(Color(red: 169/255, green: 54/255, blue: 35/255))
-                    Text("70 € buffer left. Your goals stay untouched.")
+                    Text("\(bufferLeft.formatted())€ buffer left. Your goals stay untouched.")
                         .font(.system(size: 14))
                         .foregroundStyle(.secondary)
                 }
