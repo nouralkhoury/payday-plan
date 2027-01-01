@@ -150,11 +150,13 @@ struct ContentView: View {
                     VStack{
                         Text(left, format: .currency(code: "EUR").precision(.fractionLength(0)))
                             .font(.system(size: 52, weight: .bold))
+                            .contentTransition(.numericText())
                         
                     }
                     
                 }
                 .frame(width: 270, height: 270)
+                .animation(.easeInOut(duration: 0.5), value: selected)
                 .padding(.vertical, 16)
                 
                 VStack(spacing: 16) {
